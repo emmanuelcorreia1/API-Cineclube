@@ -1,0 +1,83 @@
+// npx prisma migrate dev --name <nome-da-mudanca> se mudar algo
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        String @id @default(uuid())
+  nome      String
+  email     String @unique
+  senhaHash String
+  perfil    String @default("PARTICIPANTE")
+}
+
+model Obra {
+  id            String  @id @default(uuid())
+  titulo        String
+  ano           Int?
+  duracao       Int
+  idioma        String  @default("")
+  possuiLegenda Boolean @default(false)
+}
+
+model Avaliacao {
+  id            String   @id @default(uuid())
+  usuarioId     String
+  obraId        String
+  nota          Int
+  critica       String   @default("")
+  contemSpoiler Boolean  @default(false)
+  data          DateTime @default(now())
+
+  @@unique([usuarioId, obraId])
+}
+
+model Lista {
+  id            String      @id @default(uuid())
+  usuarioId     String
+  nome          String
+  compartilhada Boolean     @default(false)
+  itens         ItemLista[]
+}
+
+model ItemLista {
+  id        String  @id @default(uuid())
+  listaId   String
+  obraId    String
+  assistido Boolean @default(false)
+  lista     Lista   @relation(fields: [listaId], references: [id])
+
+  @@unique([listaId, obraId])
+}
+
+model Sugestao {
+  id              String   @id @default(uuid())
+  usuarioId       String
+  obraId          String
+  tema            String
+  justificativa   String
+  status          String   @default("PENDENTE")
+  motivoAdiamento String?
+  sessaoId        String?
+  data            DateTime @default(now())
+}
+
+model Sessao {
+  id                  String  @id @default(uuid())
+  data                String
+  tema                String
+  tempoTotal          Int
+  tempoDebate         Int
+  obraId              String?
+  justificativa       String?
+  autorizacaoExibicao Boolean @default(false)
+  acessoCopia         Boolean @default(false)
+  publicada           Boolean @default(false)
+}
